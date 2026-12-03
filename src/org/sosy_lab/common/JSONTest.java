@@ -26,17 +26,19 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
+@SuppressWarnings("IdentifierName")
 public class JSONTest {
 
   @Rule public TemporaryFolder tempDir = new TemporaryFolder();
 
-  private Path tempPath;
+  private @Nullable Path tempPath;
 
   @Before
   public void setUp() throws Exception {
@@ -49,7 +51,7 @@ public class JSONTest {
   }
 
   // Utility method to convert an object to JSON string
-  private String jsonString(Object value) throws IOException {
+  private static String jsonString(@Nullable Object value) throws IOException {
     StringWriter writer = new StringWriter();
     JSON.writeJSONString(value, writer);
     return writer.toString();
@@ -138,7 +140,7 @@ public class JSONTest {
 
   @Test
   public void map() throws IOException {
-    Map<String, Object> map = ImmutableMap.of("key1", "value1", "key2", 42, "key3", true);
+    ImmutableMap<String, Object> map = ImmutableMap.of("key1", "value1", "key2", 42, "key3", true);
     assertThat(jsonString(map)).isEqualTo("{\"key1\":\"value1\",\"key2\":42,\"key3\":true}");
   }
 
@@ -210,17 +212,17 @@ public class JSONTest {
 
   @Test
   public void nestedStructure() throws IOException {
-    List<Object> list = ImmutableList.of(1, 2, 3);
-    Map<String, Object> map = ImmutableMap.of("list", list, "string", "test");
+    ImmutableList<Object> list = ImmutableList.of(1, 2, 3);
+    ImmutableMap<String, Object> map = ImmutableMap.of("list", list, "string", "test");
 
     assertThat(jsonString(map)).isEqualTo("{\"list\":[1,2,3],\"string\":\"test\"}");
   }
 
   @Test
   public void deeplyNestedStructure() throws IOException {
-    Map<String, Object> innerMap = ImmutableMap.of("inner", "value");
-    List<Object> list = ImmutableList.of(1, 2);
-    Map<String, Object> outerMap = ImmutableMap.of("innerMap", innerMap, "list", list);
+    ImmutableMap<String, Object> innerMap = ImmutableMap.of("inner", "value");
+    ImmutableList<Object> list = ImmutableList.of(1, 2);
+    ImmutableMap<String, Object> outerMap = ImmutableMap.of("innerMap", innerMap, "list", list);
 
     assertThat(jsonString(outerMap))
         .isEqualTo("{\"innerMap\":{\"inner\":\"value\"},\"list\":[1,2]}");
