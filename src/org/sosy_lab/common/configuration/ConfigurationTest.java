@@ -434,6 +434,44 @@ public class ConfigurationTest {
     assertThrows(NullPointerException.class, () -> c.findSimilarOptions(null, 0.6));
   }
 
+  @Test
+  public void testFindSimilarOptionsWithSetPrefix() throws Exception {
+    Configuration c =
+        Configuration.builder()
+            .setPrefix("component")
+            .setOption("component.thresold", "unused")
+            .setOption("threshold", "fallback")
+            .build();
+    TestThresholdOption options = new TestThresholdOption();
+    c.inject(options);
+
+    assertThat(options.threshold).isEqualTo("fallback");
+    assertThat(c.getUnusedProperties()).containsExactly("component.thresold");
+    assertThat(c.findSimilarOptions("component.thresold", 0.8))
+        .containsExactly("component.threshold");
+    assertThat(c.findSimilarOptions("thresold", 0.8)).containsExactly("threshold");
+    assertThat(c.getKnownOptionNames()).containsExactly("threshold", "component.threshold");
+  }
+
+  @Test
+  public void testFindSimilarOptionsWithCopyWithNewPrefix() throws Exception {
+    Configuration base =
+        Configuration.builder()
+            .setOption("component.thresold", "unused")
+            .setOption("threshold", "fallback")
+            .build();
+    Configuration c = Configuration.copyWithNewPrefix(base, "component");
+    TestThresholdOption options = new TestThresholdOption();
+    c.inject(options);
+
+    assertThat(options.threshold).isEqualTo("fallback");
+    assertThat(c.getUnusedProperties()).containsExactly("component.thresold");
+    assertThat(c.findSimilarOptions("component.thresold", 0.8))
+        .containsExactly("component.threshold");
+    assertThat(c.findSimilarOptions("thresold", 0.8)).containsExactly("threshold");
+    assertThat(c.getKnownOptionNames()).containsExactly("threshold", "component.threshold");
+  }
+
   @Options(prefix = "prefix", deprecatedPrefix = "deprecated")
   private static class DeprecatedOptionNames {
     @Option(secure = true, description = "test", name = "name", deprecatedName = "deprecated")

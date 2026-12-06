@@ -123,7 +123,7 @@ public final class Configuration {
         oldConfig.converters,
         oldConfig.unusedProperties,
         oldConfig.deprecatedProperties,
-        oldConfig.knownOptionNames,
+        oldConfig.knownOptions,
         oldConfig.printUsedOptions,
         oldConfig.logger);
   }
@@ -258,7 +258,19 @@ public final class Configuration {
 
   final Set<String> unusedProperties;
   final Set<String> deprecatedProperties;
-  final Set<String> knownOptionNames;
+  final Set<KnownOption> knownOptions;
+
+  /**
+   * An option that was requested via {@link #inject(Object)}, stored together with the prefix of
+   * the {@link Configuration} it was requested from (as in {@link #prefix}, i.e., either empty or
+   * ending with a dot), because the user can specify it either with or without that prefix.
+   */
+  record KnownOption(String configurationPrefix, String optionName) {
+    KnownOption {
+      checkNotNull(configurationPrefix);
+      checkNotNull(optionName);
+    }
+  }
 
   private @Nullable PrintStream printUsedOptions;
 
@@ -285,7 +297,7 @@ public final class Configuration {
       ImmutableMap<Class<?>, TypeConverter> pConverters,
       Set<String> pUnusedProperties,
       Set<String> pDeprecatedProperties,
-      Set<String> pKnownOptionNames,
+      Set<KnownOption> pKnownOptions,
       @Nullable PrintStream pPrintUsedOptions,
       @Nullable LogManager pLogger) {
 
@@ -300,7 +312,7 @@ public final class Configuration {
     converters = checkNotNull(pConverters);
     unusedProperties = checkNotNull(pUnusedProperties);
     deprecatedProperties = checkNotNull(pDeprecatedProperties);
-    knownOptionNames = checkNotNull(pKnownOptionNames);
+    knownOptions = checkNotNull(pKnownOptions);
     printUsedOptions = pPrintUsedOptions;
     logger = Objects.requireNonNullElse(pLogger, LogManager.createNullLogManager());
   }
@@ -370,10 +382,22 @@ public final class Configuration {
    * #inject(Object)} called on it. If this is called before all classes in an application have been
    * injected, the result is incomplete.
    *
-   * @return an unmodifiable view of the known option names
+   * <p>If an option was requested from a {@code Configuration} with a prefix (cf. {@link
+   * ConfigurationBuilder#setPrefix(String)} and {@link #copyWithNewPrefix(Configuration, String)}),
+   * both the plain option name and the name with that prefix are returned, because the user can
+   * specify the option in both ways.
+   *
+   * @return an immutable snapshot of the known option names
    */
-  public Set<String> getKnownOptionNames() {
-    return Collections.unmodifiableSet(knownOptionNames);
+  public ImmutableSet<String> getKnownOptionNames() {
+    ImmutableSet.Builder<String> result = ImmutableSet.builder();
+    for (KnownOption knownOption : knownOptions) {
+      result.add(knownOption.optionName());
+      if (!knownOption.configurationPrefix().isEmpty()) {
+        result.add(knownOption.configurationPrefix() + knownOption.optionName());
+      }
+    }
+    return result.build();
   }
 
   /**
@@ -783,7 +807,7 @@ public final class Configuration {
 
     boolean isEnum = type.getRawType().isEnum();
     String optionName = getOptionName(options, method, option);
-    knownOptionNames.add(optionName);
+    knownOptions.add(new KnownOption(prefix, optionName));
     @Var String valueStr = getValueString(optionName, option, isEnum);
     Annotation secondaryOption = getSecondaryAnnotation(member);
 

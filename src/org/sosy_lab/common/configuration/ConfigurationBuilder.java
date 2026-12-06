@@ -427,16 +427,16 @@ public final class ConfigurationBuilder {
 
     Set<String> newUnusedProperties;
     Set<String> newDeprecatedProperties;
-    Set<String> newKnownOptionNames;
+    Set<Configuration.KnownOption> newKnownOptions;
     if (oldConfig != null) {
       // share the same set of unused properties
       newUnusedProperties = oldConfig.unusedProperties;
       newDeprecatedProperties = oldConfig.deprecatedProperties;
-      newKnownOptionNames = oldConfig.knownOptionNames;
+      newKnownOptions = oldConfig.knownOptions;
     } else {
       newUnusedProperties = new HashSet<>(newProperties.keySet());
       newDeprecatedProperties = new HashSet<>(0);
-      newKnownOptionNames = new HashSet<>(0);
+      newKnownOptions = new HashSet<>(0);
     }
 
     ImmutableMap<Class<?>, TypeConverter> newConverters =
@@ -446,7 +446,7 @@ public final class ConfigurationBuilder {
             newPrefix,
             newUnusedProperties,
             newDeprecatedProperties,
-            newKnownOptionNames);
+            newKnownOptions);
 
     @SuppressWarnings("resource")
     Configuration newConfig =
@@ -457,7 +457,7 @@ public final class ConfigurationBuilder {
             newConverters,
             newUnusedProperties,
             newDeprecatedProperties,
-            newKnownOptionNames,
+            newKnownOptions,
             oldConfig != null ? oldConfig.getUsedOptionsPrintStream() : null,
             oldConfig != null ? oldConfig.getLogger() : null);
 
@@ -475,7 +475,7 @@ public final class ConfigurationBuilder {
       String newPrefix,
       Set<String> newUnusedProperties,
       Set<String> newDeprecatedProperties,
-      Set<String> newKnownOptionNames)
+      Set<Configuration.KnownOption> newKnownOptions)
       throws InvalidConfigurationException {
     // For converters, we first create a map of all previously-existing converters
     // and those explicitly set on this builder
@@ -498,7 +498,7 @@ public final class ConfigurationBuilder {
             ImmutableMap.copyOf(newConverters),
             newUnusedProperties,
             newDeprecatedProperties,
-            newKnownOptionNames,
+            newKnownOptions,
             oldConfig != null ? oldConfig.getUsedOptionsPrintStream() : null,
             oldConfig != null ? oldConfig.getLogger() : null);
 
