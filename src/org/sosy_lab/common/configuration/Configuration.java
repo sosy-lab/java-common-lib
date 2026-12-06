@@ -381,8 +381,9 @@ public final class Configuration {
    * {@link #getKnownOptionNames()}, e.g. to suggest a fix for a typo'd or unrecognized option name
    * found via {@link #getUnusedProperties()}. See {@link
    * StringSimilarity#findClosestMatches(String, java.util.Collection, double)} for scoring/ordering
-   * semantics and {@link StringSimilarity#damerauLevenshteinSimilarity(String, String)} for typical
-   * threshold values ({@code 0.6}–{@code 0.79} moderately similar, {@code 0.8}+ very similar).
+   * semantics and {@link StringSimilarity#getDamerauLevenshteinSimilarity(String, String)} for
+   * typical threshold values ({@code 0.6}–{@code 0.79} moderately similar, {@code 0.8}+ very
+   * similar).
    *
    * @param unknownOptionName the (likely unrecognized) option name to find matches for
    * @param threshold the minimum similarity score (inclusive) a known option name must reach

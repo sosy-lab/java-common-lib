@@ -18,35 +18,35 @@ public class StringSimilarityTest {
 
   @Test
   public void similarity_identical() {
-    assertThat(StringSimilarity.damerauLevenshteinSimilarity("termination", "termination"))
+    assertThat(StringSimilarity.getDamerauLevenshteinSimilarity("termination", "termination"))
         .isEqualTo(1.0);
   }
 
   @Test
   public void similarity_transposition() {
     // "memorysafety" -> "memroysafety": adjacent swap of 'o' and 'r'.
-    assertThat(StringSimilarity.damerauLevenshteinSimilarity("memorysafety", "memroysafety"))
+    assertThat(StringSimilarity.getDamerauLevenshteinSimilarity("memorysafety", "memroysafety"))
         .isEqualTo(1.0 - 1.0 / 12);
   }
 
   @Test
   public void similarity_deletion() {
     // "termination" -> "terminatio": final 'n' dropped.
-    assertThat(StringSimilarity.damerauLevenshteinSimilarity("termination", "terminatio"))
+    assertThat(StringSimilarity.getDamerauLevenshteinSimilarity("termination", "terminatio"))
         .isEqualTo(1.0 - 1.0 / 11);
   }
 
   @Test
   public void similarity_insertion() {
     // "overflow" -> "overfllow": extra 'l' inserted.
-    assertThat(StringSimilarity.damerauLevenshteinSimilarity("overflow", "overfllow"))
+    assertThat(StringSimilarity.getDamerauLevenshteinSimilarity("overflow", "overfllow"))
         .isEqualTo(1.0 - 1.0 / 9);
   }
 
   @Test
   public void similarity_substitution() {
     // "datarace" -> "dataroce": 'a' replaced by 'o'.
-    assertThat(StringSimilarity.damerauLevenshteinSimilarity("datarace", "dataroce"))
+    assertThat(StringSimilarity.getDamerauLevenshteinSimilarity("datarace", "dataroce"))
         .isEqualTo(1.0 - 1.0 / 8);
   }
 
@@ -54,38 +54,38 @@ public class StringSimilarityTest {
   public void similarity_issueExample_memsafetyTypo() {
     // The motivating example from ISSUE.md / CPAchecker's ConfigurationFileChecks.java, which
     // checks `spec.contains("memorysafety")`.
-    assertThat(StringSimilarity.damerauLevenshteinSimilarity("memsafety", "memorysafety"))
+    assertThat(StringSimilarity.getDamerauLevenshteinSimilarity("memsafety", "memorysafety"))
         .isEqualTo(0.75);
   }
 
   @Test
   public void similarity_veryDifferent_isLow() {
-    assertThat(StringSimilarity.damerauLevenshteinSimilarity("memorysafety", "datarace"))
+    assertThat(StringSimilarity.getDamerauLevenshteinSimilarity("memorysafety", "datarace"))
         .isLessThan(0.5);
   }
 
   @Test
   public void similarity_bothEmpty() {
-    assertThat(StringSimilarity.damerauLevenshteinSimilarity("", "")).isEqualTo(1.0);
+    assertThat(StringSimilarity.getDamerauLevenshteinSimilarity("", "")).isEqualTo(1.0);
   }
 
   @Test
   public void similarity_oneEmpty() {
-    assertThat(StringSimilarity.damerauLevenshteinSimilarity("", "termination")).isEqualTo(0.0);
+    assertThat(StringSimilarity.getDamerauLevenshteinSimilarity("", "termination")).isEqualTo(0.0);
   }
 
   @Test
   public void similarity_nullFirstArg_throws() {
     assertThrows(
         NullPointerException.class,
-        () -> StringSimilarity.damerauLevenshteinSimilarity(null, "termination"));
+        () -> StringSimilarity.getDamerauLevenshteinSimilarity(null, "termination"));
   }
 
   @Test
   public void similarity_nullSecondArg_throws() {
     assertThrows(
         NullPointerException.class,
-        () -> StringSimilarity.damerauLevenshteinSimilarity("termination", null));
+        () -> StringSimilarity.getDamerauLevenshteinSimilarity("termination", null));
   }
 
   private static final ImmutableList<String> CPACHECKER_CONFIG_OPTION_NAMES =

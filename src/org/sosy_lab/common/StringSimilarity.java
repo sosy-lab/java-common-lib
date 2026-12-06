@@ -39,9 +39,9 @@ public final class StringSimilarity {
    * string length and should be tuned per use case. Examples:
    *
    * <pre>{@code
-   * damerauLevenshteinSimilarity("termination", "termination") == 1.0
-   * damerauLevenshteinSimilarity("memsafety", "memorysafety") == 0.75
-   * damerauLevenshteinSimilarity("", "") == 1.0
+   * getDamerauLevenshteinSimilarity("termination", "termination") == 1.0
+   * getDamerauLevenshteinSimilarity("memsafety", "memorysafety") == 0.75
+   * getDamerauLevenshteinSimilarity("", "") == 1.0
    * }</pre>
    *
    * <p>This method uses the <em>restricted</em> Optimal String Alignment variant rather than "true"
