@@ -68,10 +68,10 @@ public class PersistentLinkedStackTest {
                     for (@Var int index = pElements.length - 1; index >= 0; index--) {
                       stack = stack.pushAndCopy(pElements[index]);
                     }
-                    return stack.asTopDownIterable();
+                    return stack.asTopDownView();
                   }
                 })
-            .named("PersistentLinkedStack.asTopDownIterable")
+            .named("PersistentLinkedStack.asTopDownView")
             .withFeatures(CollectionFeature.KNOWN_ORDER, CollectionSize.ANY)
             .createTestSuite());
     return suite;
@@ -81,7 +81,7 @@ public class PersistentLinkedStackTest {
   public void testIterator() {
     for (ImmutableList<String> input : INPUTS) {
       PersistentStack<String> stack = pushAll(input);
-      Iterable<String> view = stack.asTopDownIterable();
+      Iterable<String> view = stack.asTopDownView();
       IteratorTester<String> tester =
           new IteratorTester<>(
               5,
@@ -101,22 +101,19 @@ public class PersistentLinkedStackTest {
   @Test
   public void testForEachRemainingBoundaryCases() {
     List<String> remaining = new ArrayList<>();
-    Iterator<String> iterator = PersistentLinkedStack.of("a").asTopDownIterable().iterator();
+    Iterator<String> iterator = PersistentLinkedStack.of("a").asTopDownView().iterator();
     iterator.forEachRemaining(remaining::add);
     assertThat(remaining).containsExactly("a");
 
     remaining.clear();
     iterator.forEachRemaining(remaining::add);
-    PersistentLinkedStack.<String>of()
-        .asTopDownIterable()
-        .iterator()
-        .forEachRemaining(remaining::add);
+    PersistentLinkedStack.<String>of().asTopDownView().iterator().forEachRemaining(remaining::add);
     assertThat(remaining).isEmpty();
   }
 
   @Test
   public void testIteratorsAreIndependent() {
-    Iterable<String> view = pushAll(ImmutableList.of("a", "b")).asTopDownIterable();
+    Iterable<String> view = pushAll(ImmutableList.of("a", "b")).asTopDownView();
     Iterator<String> first = view.iterator();
     Iterator<String> second = view.iterator();
 
@@ -129,7 +126,7 @@ public class PersistentLinkedStackTest {
   @Test
   public void testViewsRemainOnOriginalVersion() {
     PersistentStack<String> stack = pushAll(ImmutableList.of("a", "b"));
-    Collection<String> view = stack.asTopDownIterable();
+    Collection<String> view = stack.asTopDownView();
     List<String> copy = stack.copyToList();
     PersistentStack<String> extended = stack.pushAndCopy("c");
 
@@ -153,7 +150,7 @@ public class PersistentLinkedStackTest {
         PersistentStack<String> version = versions.get(i);
         assertThat(version.size()).isEqualTo(i);
         assertThat(version.isEmpty()).isEqualTo(i == 0);
-        assertThat(version.asTopDownIterable())
+        assertThat(version.asTopDownView())
             .containsExactlyElementsIn(input.subList(0, i).reverse())
             .inOrder();
         if (i > 0) {
@@ -180,7 +177,7 @@ public class PersistentLinkedStackTest {
     assertThat(right.peek()).isEqualTo("right");
     assertThat(left.popAndCopy()).isSameInstanceAs(predecessor);
     assertThat(right.popAndCopy()).isSameInstanceAs(predecessor);
-    assertThat(predecessor.asTopDownIterable()).containsExactly("middle", "bottom").inOrder();
+    assertThat(predecessor.asTopDownView()).containsExactly("middle", "bottom").inOrder();
   }
 
   @Test
@@ -209,11 +206,11 @@ public class PersistentLinkedStackTest {
 
   @Test
   public void testOfFactories() {
-    assertThat(PersistentLinkedStack.of("a").asTopDownIterable()).containsExactly("a");
-    assertThat(PersistentLinkedStack.of("a", "b").asTopDownIterable())
+    assertThat(PersistentLinkedStack.of("a").asTopDownView()).containsExactly("a");
+    assertThat(PersistentLinkedStack.of("a", "b").asTopDownView())
         .containsExactly("b", "a")
         .inOrder();
-    assertThat(PersistentLinkedStack.of("a", "b", "c", "d").asTopDownIterable())
+    assertThat(PersistentLinkedStack.of("a", "b", "c", "d").asTopDownView())
         .containsExactly("d", "c", "b", "a")
         .inOrder();
   }
@@ -225,7 +222,7 @@ public class PersistentLinkedStackTest {
 
     assertThat(stack.size()).isEqualTo(1);
     assertThat(stack.peek()).isSameInstanceAs(value);
-    assertThat(stack.asTopDownIterable().iterator().next()).isSameInstanceAs(value);
+    assertThat(stack.asTopDownView().iterator().next()).isSameInstanceAs(value);
   }
 
   @Test
@@ -234,7 +231,7 @@ public class PersistentLinkedStackTest {
       PersistentStack<String> stack = PersistentLinkedStack.copyOf(input);
 
       assertThat(stack.size()).isEqualTo(input.size());
-      assertThat(stack.asTopDownIterable()).containsExactlyElementsIn(input.reverse()).inOrder();
+      assertThat(stack.asTopDownView()).containsExactlyElementsIn(input.reverse()).inOrder();
     }
   }
 
@@ -248,7 +245,7 @@ public class PersistentLinkedStackTest {
     PersistentLinkedStack<String> stack = PersistentLinkedStack.copyOf(input);
 
     assertThat(stack.size()).isEqualTo(3);
-    assertThat(stack.asTopDownIterable()).containsExactly("c", "b", "a").inOrder();
+    assertThat(stack.asTopDownView()).containsExactly("c", "b", "a").inOrder();
   }
 
   @Test
@@ -257,14 +254,14 @@ public class PersistentLinkedStackTest {
     PersistentStack<String> stack = PersistentLinkedStack.copyOf(input);
     input.clear();
 
-    assertThat(stack.asTopDownIterable()).containsExactly("b", "a").inOrder();
+    assertThat(stack.asTopDownView()).containsExactly("b", "a").inOrder();
     assertThat(stack.size()).isEqualTo(2);
   }
 
   @Test
   public void testCopyToList() {
     /*
-     * The generated suite tests asTopDownIterable, not copyToList. Check bottom-to-top order and
+     * The generated suite tests asTopDownView, not copyToList. Check bottom-to-top order and
      * the unmodifiable result here.
      */
     for (ImmutableList<String> input : INPUTS) {
@@ -307,7 +304,7 @@ public class PersistentLinkedStackTest {
             .collect(PersistentLinkedStack.toPersistentLinkedStack());
 
     assertThat(stack.size()).isEqualTo(4);
-    assertThat(stack.asTopDownIterable()).containsExactly("d", "c", "b", "a").inOrder();
+    assertThat(stack.asTopDownView()).containsExactly("d", "c", "b", "a").inOrder();
   }
 
   private static <A> void assertCombinesMultiElementPartitions(
@@ -323,7 +320,7 @@ public class PersistentLinkedStackTest {
         collector.finisher().apply(collector.combiner().apply(left, right));
 
     assertThat(stack.size()).isEqualTo(4);
-    assertThat(stack.asTopDownIterable()).containsExactly("d", "c", "b", "a").inOrder();
+    assertThat(stack.asTopDownView()).containsExactly("d", "c", "b", "a").inOrder();
   }
 
   @Test
@@ -438,7 +435,7 @@ public class PersistentLinkedStackTest {
     PersistentLinkedStack<?> stack = deserializeStack(serialized);
 
     assertThat(stack.size()).isEqualTo(2);
-    assertThat(stack.asTopDownIterable()).containsExactly("top", "bottom").inOrder();
+    assertThat(stack.asTopDownView()).containsExactly("top", "bottom").inOrder();
   }
 
   @Test
@@ -542,7 +539,7 @@ public class PersistentLinkedStackTest {
     }
 
     @Override
-    public ImmutableList<T> asTopDownIterable() {
+    public ImmutableList<T> asTopDownView() {
       return values;
     }
 
@@ -560,7 +557,7 @@ public class PersistentLinkedStackTest {
     @Override
     public boolean equals(@Nullable Object obj) {
       return obj instanceof PersistentStack<?> other
-          && values.equals(ImmutableList.copyOf(other.asTopDownIterable()));
+          && values.equals(ImmutableList.copyOf(other.asTopDownView()));
     }
 
     @Override

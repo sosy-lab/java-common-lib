@@ -76,7 +76,7 @@ public interface PersistentStack<T> extends Serializable {
    * Returns an {@link Collection} that is a unmodifiable view in top-to-bottom order, as
    * encountered, in O(1) time. Each iterator traverses this stack version independently.
    */
-  Collection<T> asTopDownIterable();
+  Collection<T> asTopDownView();
 
   /** Returns an unmodifiable bottom-to-top list in O(n) time and space. */
   List<T> copyToList();

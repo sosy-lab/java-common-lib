@@ -155,7 +155,7 @@ public final class PersistentLinkedStack<T> implements PersistentStack<T> {
   }
 
   @Override
-  public Collection<T> asTopDownIterable() {
+  public Collection<T> asTopDownView() {
     Collection<T> view =
         new AbstractCollection<>() {
           @Override
@@ -179,7 +179,7 @@ public final class PersistentLinkedStack<T> implements PersistentStack<T> {
 
   @Override
   public ImmutableList<T> copyToList() {
-    return ImmutableList.copyOf(asTopDownIterable()).reverse();
+    return ImmutableList.copyOf(asTopDownView()).reverse();
   }
 
   @Override
@@ -210,7 +210,7 @@ public final class PersistentLinkedStack<T> implements PersistentStack<T> {
   @Override
   public int hashCode() {
     @Var int hash = 1;
-    for (T value : asTopDownIterable()) {
+    for (T value : asTopDownView()) {
       hash = 31 * hash + value.hashCode();
     }
     return hash;
@@ -222,7 +222,7 @@ public final class PersistentLinkedStack<T> implements PersistentStack<T> {
    */
   @Override
   public String toString() {
-    return "[" + Joiner.on(", ").join(asTopDownIterable()) + "]";
+    return "[" + Joiner.on(", ").join(asTopDownView()) + "]";
   }
 
   /**
@@ -301,7 +301,7 @@ public final class PersistentLinkedStack<T> implements PersistentStack<T> {
       // Immutable tail links prevent attaching other's bottom directly to this stack.
       // Buffer its values bottom-to-top so we can rebuild its nodes onto this stack.
       Deque<T> reversed = new ArrayDeque<>(other.stack.size());
-      for (T value : other.stack.asTopDownIterable()) {
+      for (T value : other.stack.asTopDownView()) {
         reversed.push(value);
       }
       for (T value : reversed) {
@@ -334,7 +334,7 @@ public final class PersistentLinkedStack<T> implements PersistentStack<T> {
     private SerializationProxy(PersistentLinkedStack<?> stack) {
       values = new Object[stack.size];
       @Var int index = 0;
-      for (Object value : stack.asTopDownIterable()) {
+      for (Object value : stack.asTopDownView()) {
         values[index] = value;
         index++;
       }
