@@ -32,36 +32,24 @@ import java.util.stream.Collector;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 /**
- * A persistent stack. Pushes structurally share the complete previous stack, and pops return the
- * existing tail without copying, while leaving the original stack unchanged. Thus {@link
- * #pushAndCopy(Object)}, {@link #popAndCopy()}, {@link #peek()}, {@link #empty()}, {@link
- * #isEmpty()}, and {@link #size()} run in O(1) time. Iteration, {@link #equals(Object)}, {@link
- * #hashCode()}, and {@link #toString()} have O(n) worst-case stack-traversal overhead. When two
- * equal-size {@link PersistentLinkedStack} instances share a tail, {@code equals} traverses only
- * the k nodes preceding that tail and thus has O(k) traversal overhead. These bounds exclude work
- * performed by element methods.
+ * A persistent stack that is implemented as an immutable singly-linked list. Pushes structurally
+ * share the complete previous stack, and pops return the existing tail without copying.
  *
- * <p>All structural state is final and correctly constructed, so the immutable stack structure may
- * be accessed concurrently without synchronization. Publishing or updating a shared reference to a
- * stack version still requires coordination, and compound updates require synchronization or an
- * atomic operation. Each traversal has an independent iterator; a single iterator instance has no
- * thread-safety guarantee. Values are stored by reference and are not copied or made immutable or
- * thread-safe.
+ * <p>In addition to the guarantees of {@link PersistentStack}, {@link #size()} runs in O(1) time.
+ * Iteration, {@link #copyToList()}, {@link #equals(Object)}, {@link #hashCode()}, and {@link
+ * #toString()} take O(n) time, not counting the work done by element methods. When two equal-size
+ * {@link PersistentLinkedStack} instances share a tail, {@code equals} traverses only the nodes
+ * above that tail.
+ *
+ * <p>Instances and their views are thread-safe. A single iterator instance has no thread-safety
+ * guarantee. Values are stored by reference and are not copied or made immutable or thread-safe.
  *
  * <p>Null values are not supported.
  *
- * <p><b>Serialization:</b> Serialization and deserialization have O(n) stack-traversal overhead and
- * use O(n) temporary memory, excluding the processing of element object graphs. A flattened proxy
- * stores the logical values in top-to-bottom order instead of serializing the linked nodes. This
- * avoids recursive traversal of long stacks and keeps node and cache fields out of the serialized
- * form. A null proxy array causes {@link InvalidObjectException}; a null element causes {@link
- * NullPointerException}. Deserialization rebuilds the stack from bottom to top, thereby preserving
- * order and restoring the canonical empty instance. Because each stack is flattened independently,
- * distinct, structurally related stacks serialized together have their shared non-empty tails
- * reconstructed independently; {@link #popAndCopy()} on a deserialized stack nevertheless returns
- * its existing tail. Element object graphs must not contain references back to the containing stack
- * because proxy replacement cannot restore such cycles. Persisted data remains readable only while
- * the proxy and element serialized forms remain compatible.
+ * <p><b>Serialization:</b> Serialization and deserialization take O(n) time and temporary memory,
+ * not counting the elements, and do not recurse along the stack, so long stacks can be serialized
+ * safely. Each stack is serialized independently: stacks that share a tail no longer share it after
+ * deserialization. Elements must not contain references back to the containing stack.
  *
  * @param <T> the type of values
  */
@@ -79,12 +67,7 @@ public final class PersistentLinkedStack<T> implements PersistentStack<T> {
   /** The linked tail, null exactly for the empty singleton. */
   private final @Nullable PersistentLinkedStack<T> tail;
 
-  /**
-   * The size, cached for O(1) access. It is zero exactly for the empty stack and otherwise equals
-   * {@code tail.size + 1}. The cache is one logical 4-byte {@code int}; its actual footprint
-   * depends on JVM object layout and alignment. It often fits into padding with compressed
-   * references and 8-byte alignment, but may add an alignment unit otherwise.
-   */
+  /** The number of values, cached for O(1) access. */
   private final int size;
 
   private PersistentLinkedStack() {
@@ -335,7 +318,13 @@ public final class PersistentLinkedStack<T> implements PersistentStack<T> {
     throw new InvalidObjectException("Serialization proxy required");
   }
 
-  /** Flat serialized form containing the logical values in top-to-bottom order. */
+  /**
+   * Flat serialized form containing the values in top-to-bottom order. Serializing the values
+   * instead of the linked nodes avoids recursion along the stack and keeps the node structure and
+   * the cached size out of the serialized form. Deserialization rebuilds the stack from bottom to
+   * top, which restores the canonical empty instance as bottom. A null array causes {@link
+   * InvalidObjectException}; a null element causes {@link NullPointerException}.
+   */
   private static final class SerializationProxy implements Serializable {
 
     @Serial private static final long serialVersionUID = 2702329958583141147L;

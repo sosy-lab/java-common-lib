@@ -13,6 +13,7 @@ import com.google.errorprone.annotations.CheckReturnValue;
 import com.google.errorprone.annotations.Immutable;
 import java.io.Serializable;
 import java.util.Collection;
+import java.util.List;
 import java.util.NoSuchElementException;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
@@ -21,18 +22,15 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * provides cheap copy-and-write operations. Operations that conceptually modify the stack return
  * another stack while leaving the current instance unchanged.
  *
- * <p>Implementations are expected to provide {@link #pushAndCopy(Object)}, {@link #popAndCopy()},
- * {@link #peek()}, {@link #empty()}, {@link #isEmpty()}, and {@link #size()} in O(1) time.
- * Iteration proceeds from the top of the stack to the bottom.
+ * <p>Most copying and reading methods are expected to run in O(1) time. The exact guarantees are
+ * documented at each method.
  *
  * <p>Null values are not supported.
  *
  * <p>Instances and their views are thread-safe; iterator instances have no thread-safety guarantee.
- * Elements are not copied, and their own thread-safety requirements still apply.
+ * Values are stored by reference: they are not copied or made immutable or thread-safe.
  *
  * <p>Stacks are serializable when their elements are serializable.
- *
- * <p>Values are stored by reference: they are not copied or made immutable or thread-safe.
  *
  * @param <T> The type of values.
  */
@@ -40,7 +38,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 public interface PersistentStack<T> extends Serializable {
 
   /**
-   * Returns a stack with {@code value} on top, leaving this stack unchanged.
+   * Returns a stack with {@code value} on top, leaving this stack unchanged. Takes O(1) time.
    *
    * @throws NullPointerException if {@code value} is null
    */
@@ -48,7 +46,7 @@ public interface PersistentStack<T> extends Serializable {
   PersistentStack<T> pushAndCopy(T value);
 
   /**
-   * Returns a stack without this stack's top value, leaving this stack unchanged.
+   * Returns a stack without this stack's top value, leaving this stack unchanged. Takes O(1) time.
    *
    * @throws NoSuchElementException if this stack is empty
    */
@@ -56,29 +54,40 @@ public interface PersistentStack<T> extends Serializable {
   PersistentStack<T> popAndCopy();
 
   /**
-   * Returns this stack's top value without modifying the stack.
+   * Returns this stack's top value without modifying the stack. Takes O(1) time.
    *
    * @throws NoSuchElementException if this stack is empty
    */
   T peek();
 
-  /** Returns an empty stack of the same implementation. */
+  /** Returns an empty stack of the same implementation. Takes O(1) time. */
   @CheckReturnValue
   PersistentStack<T> empty();
 
-  /** Returns whether this stack contains no values. */
+  /** Returns whether this stack contains no values. Takes O(1) time. */
   boolean isEmpty();
 
-  /** Returns the number of values in this stack. */
+  /**
+   * Returns the number of values in this stack. The running time depends on the implementation and
+   * can be up to O(n).
+   */
   int size();
 
   /**
-   * Returns an {@link Collection} that is a unmodifiable view in top-to-bottom order, as
-   * encountered, in O(1) time. Each iterator traverses this stack version independently.
+   * Returns an unmodifiable {@link Collection} view of this stack that iterates from top to bottom,
+   * i.e., in reverse order of addition. Creating the view takes O(1) time. Each iterator traverses
+   * this stack independently. If bottom-to-top order is required, use {@link #copyToList()}.
+   *
+   * @implNote Implementations that support an efficient reversed view are encouraged to return a
+   *     {@code SequencedCollection} instance.
    */
   Collection<T> asTopDownView();
 
-  /** Returns an unmodifiable bottom-to-top list in O(n) time and space. */
+  /**
+   * Returns a copy of the elements in an immutable list that is ordered bottom-to-top, i.e., in
+   * order of addition, taking O(n) time and space. If iteration order does not matter, consider
+   * using the O(1) method {@link #asTopDownView()}.
+   */
   ImmutableList<T> copyToList();
 
   /**
@@ -109,6 +118,10 @@ public interface PersistentStack<T> extends Serializable {
    * <p>The hash code is computed starting with {@code hash = 1} and applying {@code hash = 31 *
    * hash + element.hashCode()} to each element in top-to-bottom order, using Java {@code int}
    * arithmetic. The hash code of an empty stack is {@code 1}.
+   *
+   * <p>This hash code is equal to a {@link List} with the same elements in top-to-bottom order, for
+   * example {@code List.copyOf(stack.asTopDownView())}. A stack is nevertheless never equal to a
+   * list.
    *
    * @return the hash code of this stack
    */
