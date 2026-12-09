@@ -10,7 +10,11 @@
 package org.sosy_lab.common;
 
 import com.google.common.base.Ascii;
+import com.google.common.base.Joiner;
 import com.google.common.base.Strings;
+import com.google.common.primitives.ImmutableDoubleArray;
+import com.google.common.primitives.ImmutableIntArray;
+import com.google.common.primitives.ImmutableLongArray;
 import com.google.errorprone.annotations.Var;
 import java.io.IOException;
 import java.io.NotSerializableException;
@@ -18,6 +22,7 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.sosy_lab.common.io.IO;
 
@@ -51,11 +56,7 @@ public final class JSON {
       out.append('\"');
 
     } else if (value instanceof Double d) {
-      if (d.isInfinite() || d.isNaN()) {
-        out.append("null");
-      } else {
-        out.append(value.toString());
-      }
+      out.append(toJSONString(d));
 
     } else if (value instanceof Float f) {
       if (f.isInfinite() || f.isNaN()) {
@@ -67,19 +68,36 @@ public final class JSON {
     } else if ((value instanceof Number) || (value instanceof Boolean)) {
       out.append(value.toString());
 
-    } else if (value instanceof Map<?, ?>) {
-      writeJSONString((Map<?, ?>) value, out);
+    } else if (value instanceof Map<?, ?> map) {
+      writeJSONString(map, out);
 
     } else if (value instanceof Path) {
       // Path is also an Iterable, but typically desired to be written as a single String.
       writeJSONString(value.toString(), out);
 
-    } else if (value instanceof Iterable<?>) {
-      writeJSONString((Iterable<?>) value, out);
+    } else if (value instanceof Iterable<?> it) {
+      writeJSONString(it, out);
+
+    } else if (value instanceof ImmutableDoubleArray doubleArray) {
+      writeRawValuesAsJsonList(doubleArray.stream().mapToObj(JSON::toJSONString), out);
+
+    } else if (value instanceof ImmutableIntArray intArray) {
+      writeRawValuesAsJsonList(intArray.stream().mapToObj(Integer::toString), out);
+
+    } else if (value instanceof ImmutableLongArray longArray) {
+      writeRawValuesAsJsonList(longArray.stream().mapToObj(Long::toString), out);
 
     } else {
       throw new NotSerializableException(
           "Object of class " + value.getClass().getName() + " cannot be written as JSON");
+    }
+  }
+
+  private static String toJSONString(double d) {
+    if (Double.isInfinite(d) || Double.isNaN(d)) {
+      return "null";
+    } else {
+      return Double.toString(d);
     }
   }
 
@@ -149,5 +167,13 @@ public final class JSON {
         }
       }
     }
+  }
+
+  /** Take a stream of strings and write them to out as a JSON string without adding quotes. */
+  private static void writeRawValuesAsJsonList(Stream<String> strStream, Appendable out)
+      throws IOException {
+    out.append('[');
+    Joiner.on(',').appendTo(out, strStream.iterator());
+    out.append(']');
   }
 }
