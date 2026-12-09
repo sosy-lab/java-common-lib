@@ -260,6 +260,17 @@ public class PersistentLinkedStackTest {
   }
 
   @Test
+  public void testCopyOfStack() {
+    PersistentLinkedStack<String> stack = PersistentLinkedStack.of("a", "b", "c");
+    assertThat(PersistentLinkedStack.copyOf(stack)).isSameInstanceAs(stack);
+
+    PersistentStack<String> other = new ListStack<>(ImmutableList.of("c", "b", "a"));
+    PersistentLinkedStack<String> copy = PersistentLinkedStack.copyOf(other);
+    assertThat(copy).isEqualTo(stack);
+    assertThat(copy.asTopDownView()).containsExactly("c", "b", "a").inOrder();
+  }
+
+  @Test
   public void testCopyOfDoesNotRetainInput() {
     List<String> input = new ArrayList<>(ImmutableList.of("a", "b"));
     PersistentStack<String> stack = PersistentLinkedStack.copyOf(input);
@@ -339,7 +350,11 @@ public class PersistentLinkedStackTest {
     assertThrows(NullPointerException.class, () -> PersistentLinkedStack.of("a", null));
     assertThrows(
         NullPointerException.class, () -> PersistentLinkedStack.of("a", "b", (String[]) null));
-    assertThrows(NullPointerException.class, () -> PersistentLinkedStack.copyOf(null));
+    assertThrows(
+        NullPointerException.class, () -> PersistentLinkedStack.copyOf((Iterable<String>) null));
+    assertThrows(
+        NullPointerException.class,
+        () -> PersistentLinkedStack.copyOf((PersistentStack<String>) null));
     assertThrows(NullPointerException.class, () -> PersistentLinkedStack.of().pushAndCopy(null));
     assertThrows(NullPointerException.class, () -> PersistentLinkedStack.of("a").pushAndCopy(null));
   }

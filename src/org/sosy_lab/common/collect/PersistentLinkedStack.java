@@ -114,6 +114,55 @@ public final class PersistentLinkedStack<T> implements PersistentStack<T> {
     return new PersistentLinkedStack<>(value, PersistentLinkedStack.of());
   }
 
+  /**
+   * Returns a stack by pushing the arguments from left to right. The last argument is on top.
+   *
+   * @throws NullPointerException if an element or the varargs array is null
+   */
+  @SafeVarargs
+  public static <T> PersistentLinkedStack<T> of(T first, T second, T... remaining) {
+    @Var PersistentLinkedStack<T> result = of(first).pushAndCopy(second);
+    for (T value : remaining) {
+      result = result.pushAndCopy(value);
+    }
+    return result;
+  }
+
+  /**
+   * Returns a stack by pushing the elements in iteration order. The last element is on top. Takes
+   * O(n) time.
+   *
+   * <p>Note that the result of {@code copyOf(stack.asTopDownView())} is the reverse of {@code
+   * stack}. To convert another stack, use {@link #copyOf(PersistentStack)}.
+   *
+   * @throws NullPointerException if {@code values} or an element is null
+   */
+  public static <T> PersistentLinkedStack<T> copyOf(Iterable<? extends T> values) {
+    checkNotNull(values);
+    @Var PersistentLinkedStack<T> result = of();
+    for (T value : values) {
+      result = result.pushAndCopy(value);
+    }
+    return result;
+  }
+
+  /**
+   * Returns a stack with the same elements in the same order as the given stack. If the given stack
+   * is a {@link PersistentLinkedStack}, it is returned itself in O(1) time. Otherwise the elements
+   * are copied in O(n) time.
+   *
+   * @throws NullPointerException if {@code stack} is null
+   */
+  public static <T> PersistentLinkedStack<T> copyOf(PersistentStack<? extends T> stack) {
+    checkNotNull(stack);
+    if (stack instanceof PersistentLinkedStack<?> linkedStack) {
+      @SuppressWarnings("unchecked") // Safe because the stack is immutable.
+      PersistentLinkedStack<T> result = (PersistentLinkedStack<T>) linkedStack;
+      return result;
+    }
+    return copyOf(stack.copyToList());
+  }
+
   @Override
   public PersistentLinkedStack<T> pushAndCopy(T value) {
     return new PersistentLinkedStack<>(value, this);
@@ -239,34 +288,6 @@ public final class PersistentLinkedStack<T> implements PersistentStack<T> {
     @Var PersistentLinkedStack<T> result = this;
     while (result.size > count) {
       result = result.popAndCopy();
-    }
-    return result;
-  }
-
-  /**
-   * Returns a stack by pushing the arguments from left to right. The last argument is on top.
-   *
-   * @throws NullPointerException if an element or the varargs array is null
-   */
-  @SafeVarargs
-  public static <T> PersistentLinkedStack<T> of(T first, T second, T... remaining) {
-    @Var PersistentLinkedStack<T> result = of(first).pushAndCopy(second);
-    for (T value : remaining) {
-      result = result.pushAndCopy(value);
-    }
-    return result;
-  }
-
-  /**
-   * Returns a stack by pushing the elements in iteration order. The last element is on top.
-   *
-   * @throws NullPointerException if {@code values} or an element is null
-   */
-  public static <T> PersistentLinkedStack<T> copyOf(Iterable<? extends T> values) {
-    checkNotNull(values);
-    @Var PersistentLinkedStack<T> result = of();
-    for (T value : values) {
-      result = result.pushAndCopy(value);
     }
     return result;
   }
