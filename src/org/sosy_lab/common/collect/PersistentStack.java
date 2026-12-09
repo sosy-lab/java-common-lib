@@ -8,11 +8,11 @@
 
 package org.sosy_lab.common.collect;
 
+import com.google.common.collect.ImmutableList;
 import com.google.errorprone.annotations.CheckReturnValue;
 import com.google.errorprone.annotations.Immutable;
 import java.io.Serializable;
 import java.util.Collection;
-import java.util.List;
 import java.util.NoSuchElementException;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
@@ -79,7 +79,7 @@ public interface PersistentStack<T> extends Serializable {
   Collection<T> asTopDownView();
 
   /** Returns an unmodifiable bottom-to-top list in O(n) time and space. */
-  List<T> copyToList();
+  ImmutableList<T> copyToList();
 
   /**
    * Returns a stack containing the bottom {@code count} elements.

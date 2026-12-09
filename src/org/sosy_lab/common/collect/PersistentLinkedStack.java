@@ -21,10 +21,8 @@ import java.io.ObjectInputStream;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.AbstractCollection;
-import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Deque;
 import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -296,13 +294,9 @@ public final class PersistentLinkedStack<T> implements PersistentStack<T> {
         return this;
       }
 
-      // Immutable tail links prevent attaching other's bottom directly to this stack.
-      // Buffer its values bottom-to-top so we can rebuild its nodes onto this stack.
-      Deque<T> reversed = new ArrayDeque<>(other.stack.size());
-      for (T value : other.stack.asTopDownView()) {
-        reversed.push(value);
-      }
-      for (T value : reversed) {
+      // Immutable tail links prevent attaching other's bottom directly to this stack,
+      // so we need to push its values again in bottom-to-top order.
+      for (T value : other.stack.copyToList()) {
         add(value);
       }
       return this;

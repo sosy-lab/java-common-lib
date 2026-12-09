@@ -130,7 +130,7 @@ public class PersistentLinkedStackTest {
   public void testViewsRemainOnOriginalVersion() {
     PersistentStack<String> stack = pushAll(ImmutableList.of("a", "b"));
     Collection<String> view = stack.asTopDownView();
-    List<String> copy = stack.copyToList();
+    ImmutableList<String> copy = stack.copyToList();
     PersistentStack<String> extended = stack.pushAndCopy("c");
 
     assertThat(extended.peek()).isEqualTo("c");
@@ -272,15 +272,13 @@ public class PersistentLinkedStackTest {
   @Test
   public void testCopyToList() {
     /*
-     * The generated suite tests asTopDownView, not copyToList. Check bottom-to-top order and
-     * the unmodifiable result here.
+     * The generated suite tests asTopDownView, not copyToList. Check bottom-to-top order here;
+     * the return type ImmutableList already guarantees an unmodifiable result.
      */
     for (ImmutableList<String> input : INPUTS) {
       PersistentStack<String> stack = pushAll(input);
-      List<String> copy = stack.copyToList();
 
-      assertThat(copy).containsExactlyElementsIn(input).inOrder();
-      assertThrows(UnsupportedOperationException.class, () -> copy.add("other"));
+      assertThat(stack.copyToList()).containsExactlyElementsIn(input).inOrder();
     }
   }
 
