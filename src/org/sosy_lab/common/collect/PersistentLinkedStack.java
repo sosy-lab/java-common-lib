@@ -11,7 +11,6 @@ package org.sosy_lab.common.collect;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkPositionIndex;
 
-import com.google.common.base.Joiner;
 import com.google.common.collect.AbstractIterator;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
@@ -25,7 +24,6 @@ import java.util.AbstractCollection;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Deque;
 import java.util.Iterator;
 import java.util.List;
@@ -156,25 +154,25 @@ public final class PersistentLinkedStack<T> implements PersistentStack<T> {
 
   @Override
   public Collection<T> asTopDownView() {
-    Collection<T> view =
-        new AbstractCollection<>() {
-          @Override
-          public Iterator<T> iterator() {
-            return new StackIterator<>(PersistentLinkedStack.this);
-          }
+    // Unmodifiable because neither the collection nor its iterator implement modifications.
+    return new AbstractCollection<>() {
+      @Override
+      public Iterator<T> iterator() {
+        return new StackIterator<>(PersistentLinkedStack.this);
+      }
 
-          @Override
-          public int size() {
-            return PersistentLinkedStack.this.size;
-          }
+      @Override
+      public int size() {
+        return PersistentLinkedStack.this.size;
+      }
 
-          @Override
-          public Spliterator<T> spliterator() {
-            // ORDERED specifies top-to-bottom encounter order.
-            return Spliterators.spliterator(this, Spliterator.ORDERED);
-          }
-        };
-    return Collections.unmodifiableCollection(view);
+      @Override
+      public Spliterator<T> spliterator() {
+        // ORDERED specifies top-to-bottom encounter order. SIZED and SUBSIZED are added implicitly.
+        return Spliterators.spliterator(
+            this, Spliterator.ORDERED | Spliterator.IMMUTABLE | Spliterator.NONNULL);
+      }
+    };
   }
 
   @Override
@@ -222,7 +220,7 @@ public final class PersistentLinkedStack<T> implements PersistentStack<T> {
    */
   @Override
   public String toString() {
-    return "[" + Joiner.on(", ").join(asTopDownView()) + "]";
+    return asTopDownView().toString();
   }
 
   /**

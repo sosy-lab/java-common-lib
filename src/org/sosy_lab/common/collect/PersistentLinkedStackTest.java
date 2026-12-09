@@ -72,7 +72,10 @@ public class PersistentLinkedStackTest {
                   }
                 })
             .named("PersistentLinkedStack.asTopDownView")
-            .withFeatures(CollectionFeature.KNOWN_ORDER, CollectionSize.ANY)
+            .withFeatures(
+                CollectionFeature.KNOWN_ORDER,
+                CollectionFeature.ALLOWS_NULL_QUERIES,
+                CollectionSize.ANY)
             .createTestSuite());
     return suite;
   }
@@ -132,7 +135,15 @@ public class PersistentLinkedStackTest {
 
     assertThat(extended.peek()).isEqualTo("c");
     assertThat(view).containsExactly("b", "a").inOrder();
-    assertThat(view.spliterator().hasCharacteristics(Spliterator.ORDERED)).isTrue();
+    assertThat(
+            view.spliterator()
+                .hasCharacteristics(
+                    Spliterator.ORDERED
+                        | Spliterator.SIZED
+                        | Spliterator.SUBSIZED
+                        | Spliterator.IMMUTABLE
+                        | Spliterator.NONNULL))
+        .isTrue();
     assertThat(view.parallelStream().toList()).containsExactly("b", "a").inOrder();
     assertThat(copy).containsExactly("a", "b").inOrder();
   }
