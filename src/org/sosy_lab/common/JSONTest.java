@@ -166,7 +166,9 @@ public class JSONTest {
   @Test
   public void path() throws IOException {
     Path path = tempPath.resolve("test.txt");
-    assertThat(jsonString(path)).isEqualTo("\"" + path.toString().replace("/", "\\/") + "\"");
+    // Backslashes (path separator on Windows) and slashes are escaped in JSON.
+    String escapedPath = path.toString().replace("\\", "\\\\").replace("/", "\\/");
+    assertThat(jsonString(path)).isEqualTo("\"" + escapedPath + "\"");
   }
 
   @Test
