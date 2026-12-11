@@ -182,6 +182,12 @@ public final class PathCopyingPersistentTreeMap<
     return (PersistentSortedMap<K, V>) EMPTY_MAP;
   }
 
+  /**
+   * Return a map with the same entries as the given map. If the given map is a {@link
+   * PathCopyingPersistentTreeMap}, it is returned itself, all other maps (including {@link
+   * PersistentChampMap}) are copied. For the other direction, use {@link
+   * PersistentChampMap#copyOf(Map)}.
+   */
   public static <K extends Comparable<? super K>, V extends @Nullable Object>
       PersistentSortedMap<K, V> copyOf(Map<K, V> map) {
     checkNotNull(map);
