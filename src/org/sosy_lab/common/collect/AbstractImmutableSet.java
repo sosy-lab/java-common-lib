@@ -10,20 +10,22 @@ package org.sosy_lab.common.collect;
 
 import com.google.errorprone.annotations.DoNotCall;
 import com.google.errorprone.annotations.Immutable;
+import java.util.AbstractSet;
 import java.util.Collection;
-import java.util.Set;
+import java.util.function.Predicate;
 
-@Immutable(containerOf = {"E"})
-public abstract class AbstractImmutableSet<E extends Comparable<? super E>> implements Set<E> {
+@Immutable(containerOf = "E")
+abstract sealed class AbstractImmutableSet<E> extends AbstractSet<E>
+    permits OurPersistentSetFromPersistentMap {
 
   /**
    * @throws UnsupportedOperationException Always.
    * @deprecated Unsupported operation.
    */
-  @Override
   @Deprecated
+  @Override
   @DoNotCall
-  public final boolean add(E var1) {
+  public final boolean add(E pE) {
     throw new UnsupportedOperationException();
   }
 
@@ -31,10 +33,10 @@ public abstract class AbstractImmutableSet<E extends Comparable<? super E>> impl
    * @throws UnsupportedOperationException Always.
    * @deprecated Unsupported operation.
    */
-  @Override
   @Deprecated
+  @Override
   @DoNotCall
-  public final boolean remove(Object var1) {
+  public final boolean remove(Object pO) {
     throw new UnsupportedOperationException();
   }
 
@@ -42,10 +44,10 @@ public abstract class AbstractImmutableSet<E extends Comparable<? super E>> impl
    * @throws UnsupportedOperationException Always.
    * @deprecated Unsupported operation.
    */
-  @Override
   @Deprecated
+  @Override
   @DoNotCall
-  public final boolean addAll(Collection<? extends E> var1) {
+  public final boolean addAll(Collection<? extends E> pC) {
     throw new UnsupportedOperationException();
   }
 
@@ -53,10 +55,10 @@ public abstract class AbstractImmutableSet<E extends Comparable<? super E>> impl
    * @throws UnsupportedOperationException Always.
    * @deprecated Unsupported operation.
    */
-  @Override
   @Deprecated
+  @Override
   @DoNotCall
-  public final boolean retainAll(Collection<?> var1) {
+  public final boolean removeAll(Collection<?> pC) {
     throw new UnsupportedOperationException();
   }
 
@@ -64,10 +66,10 @@ public abstract class AbstractImmutableSet<E extends Comparable<? super E>> impl
    * @throws UnsupportedOperationException Always.
    * @deprecated Unsupported operation.
    */
-  @Override
   @Deprecated
+  @Override
   @DoNotCall
-  public final boolean removeAll(Collection<?> var1) {
+  public final boolean retainAll(Collection<?> pC) {
     throw new UnsupportedOperationException();
   }
 
@@ -75,8 +77,19 @@ public abstract class AbstractImmutableSet<E extends Comparable<? super E>> impl
    * @throws UnsupportedOperationException Always.
    * @deprecated Unsupported operation.
    */
-  @Override
   @Deprecated
+  @Override
+  @DoNotCall
+  public final boolean removeIf(Predicate<? super E> pFilter) {
+    throw new UnsupportedOperationException();
+  }
+
+  /**
+   * @throws UnsupportedOperationException Always.
+   * @deprecated Unsupported operation.
+   */
+  @Deprecated
+  @Override
   @DoNotCall
   public final void clear() {
     throw new UnsupportedOperationException();
