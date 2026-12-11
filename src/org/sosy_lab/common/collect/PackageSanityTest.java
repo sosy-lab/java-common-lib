@@ -22,6 +22,11 @@ public class PackageSanityTest extends AbstractPackageSanityTests {
             PathCopyingPersistentTreeMap.<String, String>of().putAndCopy("test", "test");
     setDistinctValues(
         OurSortedMap.class, OurSortedMap.EmptyImmutableOurSortedMap.of(), singletonMap);
+    // The sets that are backed by maps need real maps, they do not work with dummy proxies.
+    PersistentSortedMap<String, Boolean> emptyMap = PathCopyingPersistentTreeMap.of();
+    PersistentSortedMap<String, Boolean> nonEmptyMap = emptyMap.putAndCopy("test", true);
+    setDistinctValues(PersistentMap.class, emptyMap, nonEmptyMap);
+    setDistinctValues(PersistentSortedMap.class, emptyMap, nonEmptyMap);
     ignoreClasses(Classes.IS_GENERATED);
   }
 }
